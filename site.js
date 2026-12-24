@@ -14,7 +14,7 @@ const RESULTS = [
   { name: 'Picked up two', lab: 'picked up two parts', at: [90], note: 'Two parts were touching in the bin. Rare here, but it would need a check before the next step.' },
 ];
 
-// Our own simulation results. Scores: company/engineering/robot-learning.
+// Our own simulation results.
 const SIMS = [
   { tab: 'Pack a new kit', file: 'sim-kit', n: 101, of: 'of 112 items placed', was: 'Before new training: 37 of 112', alt: 'Simulated robot arm packing four items into a divided box.',
     note: 'Four new items, each into its own slot. It learned from 17 minutes of recordings, then 192 corrected picks. All four landed in 23 of 28 kits.' },
