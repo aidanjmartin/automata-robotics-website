@@ -14,6 +14,16 @@ const RESULTS = [
   { name: 'Picked up two', lab: 'picked up two parts', at: [90], note: 'Two parts were touching in the bin. Rare here, but it would need a check before the next step.' },
 ];
 
+// Our own simulation results. Scores: company/engineering/robot-learning.
+const SIMS = [
+  { tab: 'Pack a new kit', file: 'sim-kit', n: 101, of: 'of 112 items placed', was: 'Before new training: 37 of 112', alt: 'Simulated robot arm packing four items into a divided box.',
+    note: 'Four new items, each into its own slot. It learned from 17 minutes of recordings, then 192 corrected picks. All four landed in 23 of 28 kits.' },
+  { tab: 'Load a tray', file: 'sim-tray', n: 92, of: 'of 112 parts placed', was: 'Before new training: 0 of 112', alt: 'Simulated robot arm setting small parts into fitted pockets.',
+    note: 'Small parts into fitted pockets. It learned from 19 minutes of recordings, then 161 corrected parts. Only 14 of 28 trays came out fully right, so this one needs more work.' },
+  { tab: 'Add a skill', file: 'sim-skill', n: 86, of: 'of 104 steps done', was: 'Before new training: 0 of 104', alt: 'Simulated robot arm closing the lid of a small machine and pressing its start button.',
+    note: 'Close a lid, then press start, from 7 minutes of recordings. The machine moved up to 5 cm between runs. When it moved 2 cm or less, an ordinary fixed program did nearly as well, and we would tell you to use that. Loading the part is scripted.' },
+];
+
 // ok: good sign. warn: needs a closer look. stop: not yet.
 const QUESTIONS = [
   { id: 'job', q: 'What do you have in mind?', o: [
@@ -70,6 +80,20 @@ function show(k, on) {
 }
 $$('#keys button').forEach((b, k) => b.addEventListener('click', () => show(k, k !== picked)));
 show(0, true);
+
+$('#simkeys').innerHTML = SIMS.map((m, k) => `<button id="sim-${k}" aria-pressed="false">${m.tab}</button>`).join('');
+const simFilm = $('#simfilm'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let simSeen = false;
+const simPlay = () => { if (simSeen && !calm) simFilm.play().catch(() => {}); };
+function pickSim(k) {
+  const m = SIMS[k];
+  $$('#simkeys button').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+  $('#simn').textContent = m.n; $('#simof').textContent = m.of; $('#simwas').textContent = m.was; $('#simnote').textContent = m.note;
+  simFilm.poster = `img/${m.file}.jpg`; simFilm.src = `img/${m.file}.mp4`; simFilm.setAttribute('aria-label', m.alt); simPlay();
+}
+$$('#simkeys button').forEach((b, k) => b.addEventListener('click', () => pickSim(k)));
+pickSim(0);
+new IntersectionObserver(([e]) => { simSeen = e.isIntersecting; if (simSeen) simPlay(); else simFilm.pause(); }, { threshold: .35 }).observe(simFilm);
 
 $('#form').innerHTML = QUESTIONS.map(q => `<fieldset><legend>${q.q}</legend><div class="opts">${q.o.map((o, i) => `<label><input type="radio" id="${q.id}-${i}" name="${q.id}" value="${i}"${START[q.id] === i ? ' checked' : ''}><span>${o[0]}</span></label>`).join('')}</div></fieldset>`).join('');
 let summary = '';
